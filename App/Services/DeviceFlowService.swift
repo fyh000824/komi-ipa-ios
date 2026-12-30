@@ -66,13 +66,7 @@ final class DeviceFlowService: Sendable {
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
         request.httpBody = "client_id=\(clientId)&scope=public_repo".data(using: .utf8)
 
-        let data: Data
-        let http: HTTPURLResponse
-        do {
-            (data, http) = try await session.data(for: request)
-        } catch {
-            throw DeviceFlowError.network(error.localizedDescription)
-        }
+        let (data, http) = try await send(request)
         guard (200...299).contains(http.statusCode) else {
             throw DeviceFlowError.http(http.statusCode, String(data.prefix(200)))
         }
@@ -100,13 +94,7 @@ final class DeviceFlowService: Sendable {
         let grant = "urn:ietf:params:oauth:grant-type:device_code"
         request.httpBody = "client_id=\(clientId)&device_code=\(deviceCode)&grant_type=\(grant)".data(using: .utf8)
 
-        let data: Data
-        let http: HTTPURLResponse
-        do {
-            (data, http) = try await session.data(for: request)
-        } catch {
-            throw DeviceFlowError.network(error.localizedDescription)
-        }
+        let (data, http) = try await send(request)
 
         let raw: TokenResponse
         do {
@@ -130,6 +118,22 @@ final class DeviceFlowService: Sendable {
         default:
             throw DeviceFlowError.http(http.statusCode, String(data.prefix(200)))
         }
+    }
+
+    // MARK: - 内部
+
+    private func send(_ request: URLRequest) async throws -> (Data, HTTPURLResponse) {
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(for: request)
+        } catch {
+            throw DeviceFlowError.network(error.localizedDescription)
+        }
+        guard let http = response as? HTTPURLResponse else {
+            throw DeviceFlowError.network("无效响应")
+        }
+        return (data, http)
     }
 }
 

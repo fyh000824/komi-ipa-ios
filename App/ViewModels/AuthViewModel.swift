@@ -26,7 +26,7 @@ final class AuthViewModel: ObservableObject {
         self.session = session ?? .shared
         clientIdInput = self.session.clientId ?? ""
         // 会话状态变化时转发，让观察本 ViewModel 的界面同步刷新
-        session.$token
+        self.session.$token
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
