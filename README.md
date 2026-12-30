@@ -2,6 +2,9 @@
 
 复刻安卓 KomiStore-IPA 的 **IPA 专区**：在 iPhone 上搜索 GitHub 上公开的 `.ipa`，浏览热门/最新/最近更新榜单，点进仓库查看 Release / 源码 / README 里的 IPA 候选，点击即可在浏览器打开下载直链。
 
+> 仓库：https://github.com/fyh000824/komi-ipa-ios ｜ Actions：https://github.com/fyh000824/komi-ipa-ios/actions
+> 当前产物：Actions 页面最新 run 的 artifact `KomiIpa-unsigned`（未签名，14 天后过期，重新跑 workflow 可再生成）。
+
 > 仅索引 GitHub 公开仓库中的 `.ipa` 直链；不上传、不托管、不签名 IPA。下载到的 IPA 仍需自行签名侧载安装。
 
 ## 功能对齐安卓版
