@@ -8,9 +8,8 @@ enum MarkdownLinkExtractor {
     }
 
     static func ipaFileName(fromUrl url: String) -> String? {
-        let withoutSuffix = url
-            .components(separatedBy: "#").first
-            .components(separatedBy: "?").first ?? url
+        let beforeHash = url.components(separatedBy: "#").first ?? url
+        let withoutSuffix = beforeHash.components(separatedBy: "?").first ?? beforeHash
         let last = withoutSuffix.trimmingCharacters(in: CharacterSet(charactersIn: "/")).components(separatedBy: "/").last ?? ""
         if last.isEmpty { return nil }
         return isIpaFileName(last) ? last : nil

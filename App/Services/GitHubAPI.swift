@@ -35,7 +35,7 @@ final class GitHubAPI: Sendable {
         let config = URLSessionConfiguration.default
         config.timeoutIntervalForRequest = 20
         config.timeoutIntervalForResource = 30
-        config.HTTPMaximumConnectionsPerHost = 6
+        config.httpMaximumConnectionsPerHost = 6
         session = URLSession(configuration: config)
     }
 
@@ -72,8 +72,7 @@ final class GitHubAPI: Sendable {
         let url = URL(string: base + "/repos/\(owner)/\(repo)/readme")!
         var request = URLRequest(url: url)
         request.setValue("application/vnd.github.raw+json", forHTTPHeaderField: "Accept")
-        let (data, response) = try await authorizedData(request: request)
-        guard let http = response as? HTTPURLResponse else { return nil }
+        let (data, http) = try await authorizedData(request: request)
         if http.statusCode == 404 { return nil }
         guard (200...299).contains(http.statusCode) else { throw Self.mapError(http, data: data) }
         return String(data: data, encoding: .utf8)
@@ -100,7 +99,7 @@ final class GitHubAPI: Sendable {
     // MARK: - 内部
 
     private func get<T: Decodable>(url: URL, response: T.Type) async throws -> T {
-        var request = URLRequest(url: url)
+        let request = URLRequest(url: url)
         let (data, http): (Data, HTTPURLResponse)
         do {
             (data, http) = try await authorized(request: request)

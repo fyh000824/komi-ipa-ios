@@ -152,7 +152,7 @@ final class IpaViewModel: ObservableObject {
             let slice = repos[start..<end]
             await withTaskGroup(of: IpaRepoItem?.self) { group in
                 for repo in slice {
-                    group.addTask { await collector.probeRepo(repo) }
+                    group.addTask { await self.collector.probeRepo(repo) }
                 }
                 while let result = await group.next() {
                     if let result { out.append(result) }

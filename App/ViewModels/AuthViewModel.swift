@@ -13,8 +13,8 @@ final class AuthViewModel: ObservableObject {
     var isSignedIn: Bool { session.isSignedIn }
     var currentLogin: String? { session.login }
 
-    init(session: GitHubSession = .shared) {
-        self.session = session
+    init(session: GitHubSession? = nil) {
+        self.session = session ?? .shared
     }
 
     /// 校验并保存 token（PAT）。
