@@ -41,5 +41,7 @@ enum Format {
         if days < 30 { return "\(days) 天前" }
         let months = days / 30
         if months < 12 { return "\(months) 个月前" }
+        let years = months / 12
+        return "\(years) 年前"
     }
 }
