@@ -1,8 +1,8 @@
 import Foundation
 import Combine
 
-/// GitHub 登录态与凭证存储。
-/// 起步用 UserDefaults；正式版可替换为 Keychain。
+/// GitHub 可选凭证。
+/// 检索公开仓库无需登录；保存 Token 仅用于把访问限流从匿名 60 次/小时提高到 5000 次/小时。
 @MainActor
 final class GitHubSession: ObservableObject {
     static let shared = GitHubSession()
@@ -13,7 +13,8 @@ final class GitHubSession: ObservableObject {
     @Published private(set) var token: String?
     @Published private(set) var login: String?
 
-    var isSignedIn: Bool {
+    /// 是否已配置可选 Token（不强制登录，仅表示本地存了凭证）
+    var hasToken: Bool {
         guard let token, !token.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return false }
         return true
     }
@@ -23,7 +24,7 @@ final class GitHubSession: ObservableObject {
         login = UserDefaults.standard.string(forKey: userLoginKey)
     }
 
-    /// 保存凭证（粘贴 PAT 或 Device Flow 换取的 access_token）
+    /// 保存凭证（粘贴 PAT 或其他方式换取的 access_token）
     func signIn(token: String, login: String? = nil) {
         let trimmed = token.trimmingCharacters(in: .whitespacesAndNewlines)
         self.token = trimmed

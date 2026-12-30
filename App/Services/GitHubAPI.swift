@@ -130,6 +130,10 @@ final class GitHubAPI: Sendable {
             guard let http = response as? HTTPURLResponse else {
                 throw GitHubError.network("无效响应")
             }
+            if http.statusCode == 401, await GitHubSession.shared.hasToken {
+                // Token 已失效：清掉本地凭证，回到匿名访问，不再反复 401
+                Task { await GitHubSession.shared.signOut() }
+            }
             if http.statusCode == 403 || http.statusCode == 429 {
                 let remaining = http.value(forHTTPHeaderField: "X-RateLimit-Remaining") ?? "0"
                 if remaining == "0" { throw GitHubError.rateLimit }

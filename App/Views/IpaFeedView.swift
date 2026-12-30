@@ -7,6 +7,7 @@ extension CandidatesSheet: Identifiable {
 struct IpaFeedView: View {
     @ObservedObject var ipa: IpaViewModel
     @ObservedObject var auth: AuthViewModel
+    @State private var showAccount = false
 
     var body: some View {
         NavigationStack {
@@ -18,12 +19,15 @@ struct IpaFeedView: View {
             .navigationTitle("IPA 商店")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Button(role: .destructive) {
-                        auth.signOut()
+                    Button {
+                        showAccount = true
                     } label: {
-                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                        Image(systemName: "person.crop.circle")
                     }
                 }
+            }
+            .sheet(isPresented: $showAccount) {
+                AccountSheetView(viewModel: auth)
             }
             .sheet(item: $ipa.sheet) { sheet in
                 CandidatesSheetView(
