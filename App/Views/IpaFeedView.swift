@@ -1,0 +1,143 @@
+import SwiftUI
+
+extension CandidatesSheet: Identifiable {
+    var id: Int { repo.id }
+}
+
+struct IpaFeedView: View {
+    @ObservedObject var ipa: IpaViewModel
+    @ObservedObject var auth: AuthViewModel
+
+    var body: some View {
+        NavigationStack {
+            VStack(spacing: 0) {
+                searchBar
+                sortChips
+                content
+            }
+            .navigationTitle("IPA 商店")
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button(role: .destructive) {
+                        auth.signOut()
+                    } label: {
+                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                    }
+                }
+            }
+            .sheet(item: $ipa.sheet) { sheet in
+                CandidatesSheetView(
+                    sheet: sheet,
+                    onDismiss: { ipa.dismissCandidates() },
+                    onSelect: { openCandidate($0) },
+                    onRetry: { Task { await ipa.retryCandidates() } }
+                )
+            }
+        }
+    }
+
+    private var searchBar: some View {
+        HStack(spacing: 8) {
+            Image(systemName: "magnifyingglass")
+                .foregroundColor(.secondary)
+            TextField("搜索 IPA 仓库", text: $ipa.query)
+                .textInputAutocapitalization(.none)
+                .autocorrectionDisabled()
+                .onSubmit { ipa.submitSearch() }
+            if !ipa.query.isEmpty {
+                Button {
+                    ipa.clearQuery()
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .foregroundColor(.secondary)
+                }
+            }
+        }
+        .padding(10)
+        .background(Color(.systemGray6))
+        .cornerRadius(10)
+        .padding(.horizontal, 12)
+        .padding(.bottom, 8)
+    }
+
+    private var sortChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(IpaSort.allCases, id: \.self) { sort in
+                    Button {
+                        ipa.selectSort(sort)
+                    } label: {
+                        Text(sort.label)
+                            .font(.footnote)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 6)
+                            .background(ipa.sort == sort ? Color.blue : Color(.systemGray6))
+                            .foregroundColor(ipa.sort == sort ? .white : .primary)
+                            .cornerRadius(16)
+                    }
+                }
+            }
+            .padding(.horizontal, 12)
+        }
+        .padding(.bottom, 8)
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if ipa.isLoading {
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else if let error = ipa.errorMessage, ipa.items.isEmpty {
+            errorView(error)
+        } else if ipa.items.isEmpty {
+            Text("没有找到 IPA 仓库")
+                .foregroundColor(.secondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        } else {
+            List {
+                ForEach(ipa.items) { item in
+                    RepoCardView(item: item) {
+                        Task { await ipa.openCandidates(item.repo) }
+                    }
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
+                    .onAppear {
+                        if item.id == ipa.items.last?.id {
+                            Task { await ipa.loadMore() }
+                        }
+                    }
+                }
+                if ipa.isLoadingMore {
+                    HStack { Spacer(); ProgressView(); Spacer() }
+                        .listRowSeparator(.hidden)
+                }
+            }
+            .listStyle(.plain)
+            .refreshable {
+                await ipa.refresh()
+            }
+        }
+    }
+
+    private func errorView(_ message: String) -> some View {
+        VStack(spacing: 14) {
+            Text("加载失败")
+                .font(.headline)
+            Text(message)
+                .font(.subheadline)
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+            Button("重试") {
+                Task { await ipa.retry() }
+            }
+            .buttonStyle(.bordered)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func openCandidate(_ candidate: IpaCandidate) {
+        guard let url = URL(string: candidate.downloadUrl) else { return }
+        UIApplication.shared.open(url)
+    }
+}

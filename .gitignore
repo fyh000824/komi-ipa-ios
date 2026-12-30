@@ -1,0 +1,15 @@
+# Xcode / XcodeGen 生成产物
+build/
+DerivedData/
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+*.xcuserstate
+xcshareddata/
+
+# 系统
+.DS_Store
+
+# 打包输出
+*.ipa
+Payload/
