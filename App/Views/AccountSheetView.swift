@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// 账号 / 可选登录页。登录不是使用前提：匿名即可搜索下载公开仓库，
-/// 保存 Token 仅用于把访问限流从 60 次/小时提高到 5000 次/小时。
+/// 账号 / 可选登录页。登录不是使用前提：匿名即可搜索下载公开仓库。
+/// 提供两种可选登录方式：粘贴 Token、设备码授权。
 struct AccountSheetView: View {
     @ObservedObject var viewModel: AuthViewModel
     @Environment(\.dismiss) private var dismiss
@@ -16,7 +16,9 @@ struct AccountSheetView: View {
                     if viewModel.hasToken {
                         signOutSection
                     } else {
-                        optionalSignInSection
+                        anonymousNote
+                        tokenSignInSection
+                        deviceFlowSection
                     }
                 }
                 .padding(20)
@@ -62,17 +64,21 @@ struct AccountSheetView: View {
         return "公开内容仍可正常搜索下载；匿名限流 60 次/小时"
     }
 
-    // MARK: - 未登录：可选填 Token
+    private var anonymousNote: some View {
+        Text("登录是可选的，不登录也能搜索和下载 GitHub 上的公开 IPA。填入凭证后接口限流提高到 5000 次/小时，凭证只保存在本机。")
+            .font(.subheadline)
+            .foregroundColor(.secondary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
 
-    private var optionalSignInSection: some View {
+    // MARK: - 方式一：粘贴 Token
+
+    private var tokenSignInSection: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("登录是可选的")
+            Text("方式一：粘贴 Token")
                 .font(.headline)
-            Text("不登录也能搜索和下载 GitHub 上的公开 IPA。填入 Token 后，接口限流提高到 5000 次/小时，凭证只保存在本机。")
-                .font(.subheadline)
-                .foregroundColor(.secondary)
 
-            SecureField("粘贴 GitHub Token（PAT）", text: $viewModel.inputToken)
+            SecureField("GitHub Token（PAT）", text: $viewModel.inputToken)
                 .textInputAutocapitalization(.none)
                 .autocorrectionDisabled()
                 .padding(12)
@@ -110,11 +116,93 @@ struct AccountSheetView: View {
         }
     }
 
+    // MARK: - 方式二：设备码授权
+
+    private var deviceFlowSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("方式二：设备码授权")
+                .font(.headline)
+            Text("在 GitHub 网页确认授权，不用手动复制 Token。需要一个已启用 Device Flow 的 OAuth App 的 Client ID。")
+                .font(.footnote)
+                .foregroundColor(.secondary)
+
+            TextField("OAuth App Client ID", text: $viewModel.clientIdInput)
+                .textInputAutocapitalization(.none)
+                .autocorrectionDisabled()
+                .padding(12)
+                .background(Color(.systemGray6))
+                .cornerRadius(10)
+
+            if let info = viewModel.deviceInfo {
+                deviceCodeActive(info: info)
+            } else {
+                Button {
+                    viewModel.startDeviceFlow()
+                } label: {
+                    HStack {
+                        if viewModel.deviceBusy {
+                            ProgressView().tint(.white)
+                        } else {
+                            Image(systemName: "device")
+                            Text("发起设备码授权")
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(12)
+                }
+                .buttonStyle(.bordered)
+                .disabled(viewModel.deviceBusy)
+            }
+
+            if let error = viewModel.deviceMessage {
+                Text(error)
+                    .font(.footnote)
+                    .foregroundColor(.red)
+            }
+        }
+    }
+
+    private func deviceCodeActive(info: DeviceCodeInfo) -> some View {
+        VStack(spacing: 12) {
+            Text(info.userCode)
+                .font(.title.bold())
+                .tracking(4)
+            Text(info.verificationUri)
+                .font(.footnote)
+                .foregroundColor(.secondary)
+
+            Button {
+                let link = info.verificationUriComplete ?? info.verificationUri
+                openURL(link)
+            } label: {
+                Label("在浏览器打开授权页", systemImage: "safari")
+                    .frame(maxWidth: .infinity)
+                    .padding(10)
+            }
+            .buttonStyle(.bordered)
+
+            if viewModel.deviceBusy {
+                HStack(spacing: 8) {
+                    ProgressView()
+                    Text("等待 GitHub 授权…")
+                        .font(.footnote)
+                        .foregroundColor(.secondary)
+                }
+            }
+
+            Button(role: .cancel) {
+                viewModel.cancelDeviceFlow()
+            } label: {
+                Text("取消授权")
+            }
+        }
+    }
+
     // MARK: - 已登录：退出
 
     private var signOutSection: some View {
         VStack(spacing: 12) {
-            Text("Token 已保存，退出后回到匿名访问。")
+            Text("凭证已保存，退出后回到匿名访问。")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
@@ -130,6 +218,11 @@ struct AccountSheetView: View {
             }
             .buttonStyle(.bordered)
         }
+    }
+
+    private func openURL(_ string: String) {
+        guard let url = URL(string: string) else { return }
+        UIApplication.shared.open(url)
     }
 }
 

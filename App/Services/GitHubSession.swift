@@ -9,9 +9,11 @@ final class GitHubSession: ObservableObject {
 
     private let tokenKey = "github_token"
     private let userLoginKey = "github_user_login"
+    private let clientIdKey = "github_oauth_client_id"
 
     @Published private(set) var token: String?
     @Published private(set) var login: String?
+    @Published private(set) var clientId: String?
 
     /// 是否已配置可选 Token（不强制登录，仅表示本地存了凭证）
     var hasToken: Bool {
@@ -22,6 +24,7 @@ final class GitHubSession: ObservableObject {
     private init() {
         token = UserDefaults.standard.string(forKey: tokenKey)
         login = UserDefaults.standard.string(forKey: userLoginKey)
+        clientId = UserDefaults.standard.string(forKey: clientIdKey)
     }
 
     /// 保存凭证（粘贴 PAT 或其他方式换取的 access_token）
@@ -31,6 +34,13 @@ final class GitHubSession: ObservableObject {
         self.login = login
         UserDefaults.standard.set(trimmed, forKey: tokenKey)
         UserDefaults.standard.set(login, forKey: userLoginKey)
+    }
+
+    /// 保存 OAuth App Client ID（设备码授权用；属于应用配置，退出登录时不清掉）
+    func setClientId(_ id: String) {
+        let trimmed = id.trimmingCharacters(in: .whitespacesAndNewlines)
+        clientId = trimmed.isEmpty ? nil : trimmed
+        UserDefaults.standard.set(trimmed.isEmpty ? nil : trimmed, forKey: clientIdKey)
     }
 
     func signOut() {
