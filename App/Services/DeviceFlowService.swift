@@ -68,7 +68,7 @@ final class DeviceFlowService: Sendable {
 
         let (data, http) = try await send(request)
         guard (200...299).contains(http.statusCode) else {
-            throw DeviceFlowError.http(http.statusCode, String(data.prefix(200)))
+            throw DeviceFlowError.http(http.statusCode, String(data: Data(data.prefix(200)), encoding: .utf8) ?? "")
         }
         do {
             let raw = try JSONDecoder().decode(DeviceCodeRaw.self, from: data)
@@ -116,7 +116,7 @@ final class DeviceFlowService: Sendable {
         case "expired_token", "authorization_expired":
             throw DeviceFlowError.expired
         default:
-            throw DeviceFlowError.http(http.statusCode, String(data.prefix(200)))
+            throw DeviceFlowError.http(http.statusCode, String(data: Data(data.prefix(200)), encoding: .utf8) ?? "")
         }
     }
 
