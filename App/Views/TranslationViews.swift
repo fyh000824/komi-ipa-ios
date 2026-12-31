@@ -10,6 +10,18 @@ struct TranslatableBlock<Content: View>: View {
     var compact = false
     @ViewBuilder let content: (String) -> Content
 
+    init(
+        original: String,
+        isMarkdown: Bool = false,
+        compact: Bool = false,
+        @ViewBuilder content: @escaping (String) -> Content
+    ) {
+        self.original = original
+        self.isMarkdown = isMarkdown
+        self.compact = compact
+        self.content = content
+    }
+
     @State private var translated: String?
     @State private var showTranslated = false
     @State private var isTranslating = false
@@ -79,6 +91,24 @@ private struct SystemTranslateButton: View {
     @Binding var isTranslating: Bool
     @Binding var progress: Double
     let onResult: (Result<String, Error>) -> Void
+
+    init(
+        text: String,
+        isMarkdown: Bool,
+        compact: Bool,
+        hasError: Bool,
+        isTranslating: Binding<Bool>,
+        progress: Binding<Double>,
+        onResult: @escaping (Result<String, Error>) -> Void
+    ) {
+        self.text = text
+        self.isMarkdown = isMarkdown
+        self.compact = compact
+        self.hasError = hasError
+        self._isTranslating = isTranslating
+        self._progress = progress
+        self.onResult = onResult
+    }
 
     @State private var configuration: TranslationSession.Configuration?
     @State private var pending = false
