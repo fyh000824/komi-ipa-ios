@@ -8,13 +8,22 @@ final class IpaCollector: Sendable {
     private init() {}
 
     /// 探测单个仓库：无任何 IPA 候选则返回 nil。
-    func probeRepo(_ repo: GitHubRepo) async -> IpaRepoItem? {
-        let candidates = (try? await collectCandidates(
-            owner: repo.owner.login,
-            repo: repo.name,
-            branch: repo.defaultBranch,
-            includeSecondary: false
-        )) ?? []
+    /// 限流错误向上抛（让 UI 显示真实原因），其余失败按无候选处理。
+    func probeRepo(_ repo: GitHubRepo) async throws -> IpaRepoItem? {
+        let candidates: [IpaCandidate]
+        do {
+            candidates = try await collectCandidates(
+                owner: repo.owner.login,
+                repo: repo.name,
+                branch: repo.defaultBranch,
+                includeSecondary: false
+            )
+        } catch let error as GitHubError {
+            if case .rateLimit = error { throw error }
+            return nil
+        } catch {
+            return nil
+        }
         if candidates.isEmpty { return nil }
         let sources = Array(Set(candidates.map { $0.source })).sorted { $0.rawValue < $1.rawValue }
         return IpaRepoItem(repo: repo, sources: sources)

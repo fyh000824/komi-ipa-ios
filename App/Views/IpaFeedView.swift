@@ -95,16 +95,23 @@ struct IpaFeedView: View {
     @ViewBuilder
     private var content: some View {
         if ipa.isLoading {
-            ProgressView()
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            VStack(spacing: 12) {
+                ProgressView()
+                Text(ipa.activeQuery.isEmpty ? "正在加载…" : "正在搜索「\(ipa.activeQuery)」…")
+                    .font(.subheadline)
+                    .foregroundColor(.secondary)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         } else if let error = ipa.errorMessage, ipa.items.isEmpty {
             errorView(error)
         } else if ipa.items.isEmpty {
-            Text("没有找到 IPA 仓库")
-                .foregroundColor(.secondary)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            emptyView
         } else {
-            List {
+            VStack(spacing: 0) {
+                if let error = ipa.errorMessage {
+                    errorBanner(error)
+                }
+                List {
                 ForEach(ipa.items) { item in
                     RepoCardView(
                         item: item,
@@ -123,12 +130,48 @@ struct IpaFeedView: View {
                     HStack { Spacer(); ProgressView(); Spacer() }
                         .listRowSeparator(.hidden)
                 }
-            }
-            .listStyle(.plain)
-            .refreshable {
-                await ipa.refresh()
+                }
+                .listStyle(.plain)
+                .refreshable {
+                    await ipa.refresh()
+                }
             }
         }
+    }
+
+    private var emptyView: some View {
+        VStack(spacing: 14) {
+            Text(ipa.activeQuery.isEmpty
+                 ? "没有找到 IPA 仓库"
+                 : "没有找到与「\(ipa.activeQuery)」相关的仓库")
+                .foregroundColor(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
+            if !ipa.activeQuery.isEmpty {
+                Button("清除搜索") {
+                    ipa.clearQuery()
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func errorBanner(_ message: String) -> some View {
+        HStack(spacing: 10) {
+            Text(message)
+                .font(.footnote)
+                .foregroundColor(.red)
+                .lineLimit(2)
+            Spacer()
+            Button("重试") {
+                Task { await ipa.retry() }
+            }
+            .font(.footnote)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 8)
+        .background(Color.red.opacity(0.08))
     }
 
     private func errorView(_ message: String) -> some View {

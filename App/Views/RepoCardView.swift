@@ -40,8 +40,19 @@ struct RepoCardView: View {
             }
 
             HStack(spacing: 7) {
-                ForEach(item.sources, id: \.self) { source in
-                    SourceChip(source: source)
+                if item.sources.isEmpty {
+                    // 搜索结果未预先探测，点下载按钮时再找 IPA
+                    Text("点下载查找 IPA")
+                        .font(.caption2)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 3)
+                        .background(Color(.systemGray6))
+                        .foregroundColor(.secondary)
+                        .cornerRadius(6)
+                } else {
+                    ForEach(item.sources, id: \.self) { source in
+                        SourceChip(source: source)
+                    }
                 }
             }
 
