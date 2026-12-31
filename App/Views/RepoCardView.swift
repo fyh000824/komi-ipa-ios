@@ -33,10 +33,12 @@ struct RepoCardView: View {
             }
 
             if let description = repo.description, !description.isEmpty {
-                Text(description)
-                    .font(.subheadline)
-                    .foregroundColor(.primary)
-                    .lineLimit(2)
+                TranslatableBlock(original: description, compact: true) { text in
+                    Text(text)
+                        .font(.subheadline)
+                        .foregroundColor(.primary)
+                        .lineLimit(2)
+                }
             }
 
             HStack(spacing: 7) {

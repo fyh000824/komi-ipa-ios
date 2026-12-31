@@ -69,9 +69,11 @@ struct RepoDetailView: View {
             }
 
             if let description = repo.description, !description.isEmpty {
-                Text(description)
-                    .font(.subheadline)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                TranslatableBlock(original: description) { text in
+                    Text(text)
+                        .font(.subheadline)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
             }
 
             if !sources.isEmpty {
@@ -220,11 +222,13 @@ struct RepoDetailView: View {
             .foregroundColor(.secondary)
 
             if let body = release.body, !body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                MarkdownView(
-                    markdown: String(body.prefix(4000)),
-                    owner: repo.owner.login,
-                    repo: repo.name,
-                    branch: repo.defaultBranch)
+                TranslatableBlock(original: String(body.prefix(4000)), isMarkdown: true) { text in
+                    MarkdownView(
+                        markdown: text,
+                        owner: repo.owner.login,
+                        repo: repo.name,
+                        branch: repo.defaultBranch)
+                }
             }
 
             let ipaAssets = release.assets.filter { $0.name.lowercased().hasSuffix(".ipa") }
@@ -290,15 +294,17 @@ struct RepoDetailView: View {
                 errorRow(error)
             } else if let readme = viewModel.readme,
                       !readme.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                MarkdownView(
-                    markdown: readme,
-                    owner: repo.owner.login,
-                    repo: repo.name,
-                    branch: repo.defaultBranch)
-                .padding(14)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color(.secondarySystemBackground))
-                .cornerRadius(14)
+                TranslatableBlock(original: readme, isMarkdown: true) { text in
+                    MarkdownView(
+                        markdown: text,
+                        owner: repo.owner.login,
+                        repo: repo.name,
+                        branch: repo.defaultBranch)
+                    .padding(14)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color(.secondarySystemBackground))
+                    .cornerRadius(14)
+                }
             } else {
                 emptyRow("这个仓库没有 README。")
             }

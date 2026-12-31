@@ -30,6 +30,7 @@
   - **方式二：Device Flow 设备码授权**。`POST /login/device/code` 取设备码 → 界面展示 user_code、可一键打开授权页 → 轮询 `/login/oauth/access_token` 拿 access_token，再补取登录名。
 - 凭证失效处理：请求遇 401 且本地有 Token 时，后台自动清除，回到匿名，不阻断浏览。
 - 项目详情页（2026-12-31 新增）：点卡片主体进入 `RepoDetailView`，下载按钮仍开候选弹层。详情含仓库信息（star/fork/language/license/topics/更新时间，license 与 pushed_at 由搜索接口一并返回、不额外发请求）、README 渲染（`MarkdownView` 轻量自渲染：标题/段落/列表/引用/代码块/分隔线/图片/表格等宽文本，行内链接走 AttributedString，相对图片转 raw URL、相对链接转 blob URL，超 8 万字截断）、Releases 列表（版本/时间/更新说明/.ipa 资产大小与下载）、在 GitHub 打开。`RepoDetailViewModel` 进入时并行拉 README + Releases 各一次，各自独立成败与重试。
+- 英文翻译（2026-12-31 新增）：`TranslationViews.swift` 的 `TranslatableBlock`，详情页简介/Release 说明/README + 卡片简介各有翻译按钮，译文/原文切换。用系统 Translation 框架（部署目标 iOS 17.0，翻译需 17.4+，低版本显示提示），端侧离线免 Key；Markdown 分段（≤800 字）翻译，代码围栏不译，行内代码/链接地址/图片/裸 URL 占位符保护；翻译中显示进度、失败可重试。源语言固定 en→zh-Hans。
 - 登录教程（2026-12-31 新增）：`AuthHelpView` App 内离线教程，账号页两种方式各有入口。Token：fine-grained 只读公开仓库（推荐）+ classic public_repo 备选；设备码：创建 OAuth App（Homepage/Callback 随便填、必须勾 Enable Device Flow）、复制 Client ID（不要 Client Secret）、粘回 App 发起、github.com/login/device 输码授权、权限范围与常见报错。关键网址可点击打开。
 - 顺带修复：粘贴 PAT 保存前校验原先没带上待校验 Token（`fetchUserLogin` 用的是本地旧凭证，匿名时必 401）；现 `fetchUserLogin(token:)` 显式传参，`authorized` 不覆盖调用方已设的 Authorization。
 
