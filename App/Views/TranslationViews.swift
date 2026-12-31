@@ -2,7 +2,7 @@ import SwiftUI
 import Translation
 
 /// 可翻译文本块：右上角「翻译」按钮，点一下译成中文，再点切回原文。
-/// 用 iOS 系统 Translation 框架（iOS 17.4+，端侧离线、免 Key、不发第三方）；
+/// 用 iOS 系统 Translation 框架（iOS 18+，端侧离线、免 Key、不发第三方）；
 /// 低版本显示提示。Markdown 模式分段翻译，代码块/链接/行内代码不译。
 struct TranslatableBlock<Content: View>: View {
     let original: String
@@ -54,7 +54,7 @@ struct TranslatableBlock<Content: View>: View {
                     .font(compact ? .caption2 : .footnote)
             }
             .buttonStyle(.borderless)
-        } else if #available(iOS 17.4, *) {
+        } else if #available(iOS 18, *) {
             SystemTranslateButton(
                 text: original,
                 isMarkdown: isMarkdown,
@@ -74,15 +74,15 @@ struct TranslatableBlock<Content: View>: View {
                 }
             }
         } else {
-            Text("翻译需 iOS 17.4+")
+            Text("翻译需 iOS 18+")
                 .font(.caption2)
                 .foregroundColor(.secondary)
         }
     }
 }
 
-/// 系统翻译按钮（iOS 17.4+）：通过 translationTask 拿到 TranslationSession 后分段翻译。
-@available(iOS 17.4, *)
+/// 系统翻译按钮（iOS 18+）：通过 translationTask 拿到 TranslationSession 后分段翻译。
+@available(iOS 18, *)
 private struct SystemTranslateButton: View {
     let text: String
     let isMarkdown: Bool
