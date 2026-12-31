@@ -9,7 +9,7 @@
 
 ## 功能对齐安卓版
 
-- GitHub 登录门禁：未登录进入引导页，粘贴 Token 校验通过后进入主界面。
+- 默认匿名打开即用，不强制登录；账号页提供两种可选登录方式（粘贴 Token、设备码授权），仅用于提高 API 限流。
 - 榜单：热门（stars）/ 最近更新（updated）/ 最新发布（releases）。
 - 关键词搜索（仓库名 / 描述 / topics），分页加载、下拉刷新、加载更多、错误重试、限流提示。
 - 仓库卡片：头像、名称、作者、语言、描述、IPA 来源标签、Star 数、更新时间。
@@ -58,7 +58,7 @@ App/
 
 ## 说明与限制
 
-- 未登录 GitHub 限流 60 次/小时，登录后 5000 次/小时；Token 只保存在本机。
-- 当前登录方式为粘贴 PAT（Tokens classic，公开仓库只读即可）。后续可扩展 GitHub Device Flow 设备码授权。
+- 匿名限流 60 次/小时，登录后 5000 次/小时；凭证只保存在本机，401 失效后自动清除并回到匿名。
+- 可选登录：① 粘贴 PAT（Tokens classic，公开仓库只读即可）；② GitHub Device Flow 设备码授权（需在 OAuth App / GitHub App 启用 Device Flow，并在账号页填入 Client ID）。
 - 工程暂未带 App 图标，构建时用系统占位图标；如需可后续在 `Assets.xcassets` 添加。
 - 未在本机 Linux 编译过；首次以 GitHub Actions macOS runner 构建结果为准。
