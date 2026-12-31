@@ -8,6 +8,7 @@ struct IpaFeedView: View {
     @ObservedObject var ipa: IpaViewModel
     @ObservedObject var auth: AuthViewModel
     @State private var showAccount = false
+    @State private var selectedItem: IpaRepoItem?
 
     var body: some View {
         NavigationStack {
@@ -28,6 +29,11 @@ struct IpaFeedView: View {
             }
             .sheet(isPresented: $showAccount) {
                 AccountSheetView(viewModel: auth)
+            }
+            .navigationDestination(item: $selectedItem) { item in
+                RepoDetailView(repo: item.repo, sources: item.sources) {
+                    Task { await ipa.openCandidates(item.repo) }
+                }
             }
             .sheet(item: $ipa.sheet) { sheet in
                 CandidatesSheetView(
@@ -100,9 +106,11 @@ struct IpaFeedView: View {
         } else {
             List {
                 ForEach(ipa.items) { item in
-                    RepoCardView(item: item) {
-                        Task { await ipa.openCandidates(item.repo) }
-                    }
+                    RepoCardView(
+                        item: item,
+                        onTap: { selectedItem = item },
+                        onDownload: { Task { await ipa.openCandidates(item.repo) } }
+                    )
                     .listRowSeparator(.hidden)
                     .listRowInsets(EdgeInsets(top: 6, leading: 12, bottom: 6, trailing: 12))
                     .onAppear {

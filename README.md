@@ -13,7 +13,9 @@
 - 榜单：热门（stars）/ 最近更新（updated）/ 最新发布（releases）。
 - 关键词搜索（仓库名 / 描述 / topics），分页加载、下拉刷新、加载更多、错误重试、限流提示。
 - 仓库卡片：头像、名称、作者、语言、描述、IPA 来源标签、Star 数、更新时间。
-- 候选弹层：按三类来源收集 `.ipa`：
+- 项目详情页：点卡片主体进入，含作者头像、简介、Star/Fork/语言/许可证/topics、更新与最近提交时间、README 渲染（标题/段落/列表/链接/图片/代码块，相对路径自动转 raw/blob URL）、Releases 列表（版本、发布时间、更新说明、每个 `.ipa` 资产大小与下载按钮）、在 GitHub 打开。README 与 Releases 进入详情时并行各拉一次，省匿名限流。
+- 登录教程：账号页两种方式都有 App 内离线详细教程（编号步骤 + 可点击网址 + 常见报错）——Token 推荐 fine-grained 只读公开仓库；设备码讲清创建 OAuth App、勾 Enable Device Flow、复制 Client ID、网页输设备码全流程。
+- 候选弹层（点卡片下载按钮或详情页「查找 IPA 下载」）：按三类来源收集 `.ipa`：
   - **Release**：Release 资产（版本号、大小、发布时间）
   - **源码**：Git 树中递归命中的 `.ipa`
   - **README**：markdown 链接 / href / 裸 URL 中提取的 `.ipa` 直链（GitHub blob 地址自动归一化为 raw）
@@ -31,7 +33,7 @@ App/
 ├── Models/                   # GitHub REST 模型 + IPA 领域模型
 ├── Services/                 # 会话存储、GitHub API、IPA 收集器、Markdown 链接提取
 ├── ViewModels/               # 登录态、榜单/候选状态机
-├── Views/                    # 根视图、登录页、主列表、卡片、候选弹层
+├── Views/                    # 根视图、账号页、登录教程、主列表、卡片、详情页、Markdown 渲染、候选弹层
 ├── Extensions/               # 异步头像
 └── Resources/Info.plist
 ```

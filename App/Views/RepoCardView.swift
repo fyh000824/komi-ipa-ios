@@ -2,6 +2,9 @@ import SwiftUI
 
 struct RepoCardView: View {
     let item: IpaRepoItem
+    /// 点卡片主体 → 项目详情页
+    let onTap: () -> Void
+    /// 点下载按钮 → IPA 候选弹层（原功能不变）
     let onDownload: () -> Void
 
     var repo: GitHubRepo { item.repo }
@@ -64,11 +67,15 @@ struct RepoCardView: View {
                         .background(Color.blue.opacity(0.1))
                         .clipShape(Circle())
                 }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("查找 IPA 下载")
             }
         }
         .padding(15)
         .background(Color(.secondarySystemBackground))
         .cornerRadius(16)
+        .contentShape(Rectangle())
+        .onTapGesture { onTap() }
     }
 }
 

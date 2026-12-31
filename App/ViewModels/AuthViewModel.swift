@@ -49,7 +49,7 @@ final class AuthViewModel: ObservableObject {
         isVerifying = true
         errorMessage = nil
         do {
-            let login = try await api.fetchUserLogin()
+            let login = try await api.fetchUserLogin(token: token)
             session.signIn(token: token, login: login)
             inputToken = ""
             errorMessage = nil

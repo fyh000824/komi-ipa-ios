@@ -1,7 +1,7 @@
 import Foundation
 
 /// IPA 候选来源
-enum IpaSource: String, Codable, Equatable, CaseIterable {
+enum IpaSource: String, Codable, Equatable, Hashable, CaseIterable {
     case release
     case sourceTree
     case readme
@@ -52,7 +52,7 @@ struct IpaCandidate: Identifiable, Equatable {
 }
 
 /// 列表里的仓库 + 它包含的 IPA 来源
-struct IpaRepoItem: Identifiable, Equatable {
+struct IpaRepoItem: Identifiable, Equatable, Hashable {
     let repo: GitHubRepo
     let sources: [IpaSource]
 

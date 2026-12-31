@@ -5,7 +5,7 @@ import SwiftUI
 struct AccountSheetView: View {
     @ObservedObject var viewModel: AuthViewModel
     @Environment(\.dismiss) private var dismiss
-    @State private var showHelp = false
+    @State private var helpKind: AuthHelpKind?
 
     var body: some View {
         NavigationStack {
@@ -30,8 +30,8 @@ struct AccountSheetView: View {
                     Button("完成") { dismiss() }
                 }
             }
-            .sheet(isPresented: $showHelp) {
-                TokenHelpView()
+            .sheet(item: $helpKind) { kind in
+                AuthHelpView(kind: kind)
             }
         }
     }
@@ -108,8 +108,8 @@ struct AccountSheetView: View {
             .buttonStyle(.borderedProminent)
             .disabled(viewModel.isVerifying)
 
-            Button("不知道 Token 怎么获取？") {
-                showHelp.toggle()
+            Button("不知道 Token 怎么获取？看详细教程") {
+                helpKind = .token
             }
             .font(.footnote)
             .foregroundColor(.blue)
@@ -122,9 +122,15 @@ struct AccountSheetView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text("方式二：设备码授权")
                 .font(.headline)
-            Text("在 GitHub 网页确认授权，不用手动复制 Token。需要一个已启用 Device Flow 的 OAuth App 的 Client ID。")
+            Text("在 GitHub 网页确认授权，不用手动复制 Token。需要一个已启用 Device Flow 的 OAuth App 的 Client ID（自己在 GitHub 创建一次即可，约 3 分钟）。")
                 .font(.footnote)
                 .foregroundColor(.secondary)
+
+            Button("没有 Client ID？看设备码授权详细教程") {
+                helpKind = .deviceFlow
+            }
+            .font(.footnote)
+            .foregroundColor(.blue)
 
             TextField("OAuth App Client ID", text: $viewModel.clientIdInput)
                 .textInputAutocapitalization(.none)
@@ -226,45 +232,3 @@ struct AccountSheetView: View {
     }
 }
 
-/// 获取 PAT 的说明页
-private struct TokenHelpView: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 14) {
-                    helpStep("1", "打开 GitHub → 右上角头像 → Settings")
-                    helpStep("2", "最底部 Developer settings → Personal access tokens → Tokens (classic)")
-                    helpStep("3", "Generate new token (classic)，给个备注名，有效期按需选择")
-                    helpStep("4", "权限勾选公开仓库只读即可（public_repo / repo 下的读取项）")
-                    helpStep("5", "生成后复制 ghp_ 开头的 Token，回到本页保存")
-
-                    Text("说明：Token 只用于调用 GitHub 公开接口、提高访问限流；不会上传到第三方服务器。")
-                        .font(.footnote)
-                        .foregroundColor(.secondary)
-                }
-                .padding(20)
-            }
-            .navigationTitle("如何获取 Token")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("完成") { dismiss() }
-                }
-            }
-        }
-    }
-
-    private func helpStep(_ index: String, _ text: String) -> some View {
-        HStack(alignment: .top, spacing: 10) {
-            Text(index)
-                .font(.footnote.bold())
-                .frame(width: 22, height: 22)
-                .background(Color.blue.opacity(0.15))
-                .foregroundColor(.blue)
-                .clipShape(Circle())
-            Text(text).font(.subheadline)
-        }
-    }
-}

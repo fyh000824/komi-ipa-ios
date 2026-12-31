@@ -78,12 +78,18 @@ final class GitHubAPI: Sendable {
         return String(data: data, encoding: .utf8)
     }
 
-    /// 校验当前 token，返回登录用户名；失败抛错。
-    func fetchUserLogin() async throws -> String {
+    /// 校验 token 并返回登录用户名；失败抛错。
+    /// 传入 token 时用它校验（粘贴 PAT 保存前校验，此时本地还没存）；
+    /// 不传时用本地已保存的凭证。
+    func fetchUserLogin(token: String? = nil) async throws -> String {
         let url = URL(string: base + "/user")!
-    let (data, http): (Data, HTTPURLResponse)
+        var request = URLRequest(url: url)
+        if let token, !token.isEmpty {
+            request.setValue("token \(token)", forHTTPHeaderField: "Authorization")
+        }
+        let (data, http): (Data, HTTPURLResponse)
         do {
-            (data, http) = try await authorized(request: URLRequest(url: url))
+            (data, http) = try await authorized(request: request)
         } catch {
             throw GitHubError.network(error.localizedDescription)
         }
@@ -122,7 +128,8 @@ final class GitHubAPI: Sendable {
         var request = request
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("KomiIpa/1.0", forHTTPHeaderField: "User-Agent")
-        if let token = await GitHubSession.shared.token, !token.isEmpty {
+        if request.value(forHTTPHeaderField: "Authorization") == nil,
+           let token = await GitHubSession.shared.token, !token.isEmpty {
             request.setValue("token \(token)", forHTTPHeaderField: "Authorization")
         }
         do {
